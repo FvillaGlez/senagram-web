@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Señagram — Señalética Arquitectónica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Epilogue:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --cream: #f5f2ec;
+      --warm-white: #faf8f4;
+      --charcoal: #1a1a18;
+      --mid: #5a5a54;
+      --light: #a8a8a0;
+      --accent: #c8a96e;
+      --border: #e2ddd5;
+    }
+    html { scroll-behavior: auto; }
+    body {
+      background: var(--warm-white);
+      color: var(--charcoal);
+      font-family: 'Epilogue', sans-serif;
+      font-weight: 300;
+      font-size: 16px;
+      line-height: 1.7;
+      cursor: none;
+    }
+
+    /* CURSOR */
+    .cursor { width: 10px; height: 10px; background: #fff; border: 2px solid var(--charcoal); border-radius: 50%; position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); transition: background .15s, transform .1s; box-shadow: 0 0 0 1px rgba(255,255,255,.6); }
+    .cursor-ring { width: 36px; height: 36px; border: 1.5px solid var(--accent); border-radius: 50%; position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); opacity: 0.7; transition: transform .4s cubic-bezier(.17,.67,.3,1.2), opacity .3s; }
+    a:hover ~ .cursor-ring, button:hover ~ .cursor-ring { transform: translate(-50%,-50%) scale(2); opacity: 0.35; }
+
+    /* NAV */
+    nav { position: fixed; top: 10; left: 0; right: 0; z-index: 9000; display: flex; justify-content: space-between; align-items: center; padding: 4px 80px; background: rgba(250,248,244,.97); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); transition: padding .3s; }
+    nav.scrolled { padding: 10px 60px; }
+    .nav-logo img { height: 48px; width: auto; object-fit: contain; display: block; max-height: 48px; }
+    .nav-links { display: flex; gap: 44px; list-style: none; }
+    .nav-links a { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--charcoal); text-decoration: none; font-weight: 400; transition: color .2s; cursor: pointer; }
+    .nav-links a:hover { color: var(--accent); }
+    /* HAMBURGER */
+    .nav-hamburger { display: none; flex-direction: column; justify-content: center; gap: 5px; width: 44px; height: 44px; cursor: pointer; background: none; border: none; padding: 4px; z-index: 9100; }
+    .nav-hamburger span { display: block; width: 24px; height: 1.5px; background: var(--charcoal); transition: transform .3s, opacity .3s; transform-origin: center; }
+    .nav-hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    .nav-hamburger.open span:nth-child(2) { opacity: 0; }
+    .nav-hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+    /* MOBILE MENU */
+    .mobile-menu { display: none; position: fixed; inset: 0; z-index: 999; background: rgba(250,248,244,.98); backdrop-filter: blur(20px); flex-direction: column; align-items: center; justify-content: center; gap: 0; opacity: 0; pointer-events: none; transition: opacity .35s ease; }
+    .mobile-menu.open { opacity: 1; pointer-events: all; }
+    .mobile-menu a { font-family: 'Cormorant Garamond', serif; font-size: clamp(36px,8vw,56px); font-weight: 300; color: var(--charcoal); text-decoration: none; padding: 14px 0; line-height: 1; transition: color .2s; cursor: pointer; }
+    .mobile-menu a:hover { color: var(--accent); }
+    .mobile-menu-footer { position: absolute; bottom: 40px; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--light); }
+
+    /* HERO */
+    #hero { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; }
+    .hero-bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.13; z-index: 0; pointer-events: none; display: block; }
+    .hero-left { display: flex; flex-direction: column; justify-content: flex-end; padding: 0 60px 80px; position: relative; z-index: 2; }
+    .hero-eyebrow { font-size: 10px; letter-spacing: .25em; text-transform: uppercase; color: var(--accent); margin-bottom: 28px; }
+    .hero-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(52px,6vw,90px); font-weight: 300; line-height: 1.04; letter-spacing: -.01em; margin-bottom: 36px; }
+    .hero-subtitle { font-size: 14px; line-height: 1.85; color: var(--mid); max-width: 390px; margin-bottom: 16px; }
+    .hero-body { font-size: 13px; line-height: 1.9; color: var(--light); max-width: 360px; margin-bottom: 52px; }
+    .btn { display: inline-flex; align-items: center; gap: 12px; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; text-decoration: none; color: var(--charcoal); border-bottom: 1px solid var(--charcoal); padding-bottom: 6px; transition: gap .3s, color .2s, border-color .2s; cursor: pointer; }
+    .btn:hover { gap: 20px; color: var(--accent); border-color: var(--accent); }
+
+    .hero-right { position: relative; overflow: hidden; background: var(--cream); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px; border-left: 1px solid var(--border); }
+    .hero-logo-display { width: 100%; max-width: 360px; margin-bottom: 48px; }
+    .hero-logo-display img { width: 100%; height: auto; display: block; object-fit: contain; }
+    .hero-tagline { font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--light); text-align: center; line-height: 2; }
+    .hero-tagline span { display: block; width: 40px; height: 1px; background: var(--accent); margin: 20px auto; }
+
+    /* SECTION BASE */
+    .section-label { font-size: 10px; letter-spacing: .28em; text-transform: uppercase; color: var(--accent); margin-bottom: 60px; display: flex; align-items: center; gap: 20px; }
+    .section-label::before { content: ''; display: block; width: 40px; height: 1px; background: var(--accent); flex-shrink: 0; }
+    .section-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(36px,4vw,58px); font-weight: 300; line-height: 1.08; margin-bottom: 32px; }
+    .section-title em { font-style: italic; }
+    .body-text { font-size: 14px; line-height: 1.95; color: var(--mid); margin-bottom: 20px; }
+
+    /* PROJECTS */
+    #proyectos { background: var(--charcoal); color: var(--cream); padding: 120px 0 80px; }
+    #proyectos .section-label { padding: 0 60px; color: var(--accent); }
+    #proyectos .section-label::before { background: var(--accent); }
+    .projects-header { padding: 0 60px; margin-bottom: 72px; }
+    .projects-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(40px,5vw,68px); font-weight: 300; line-height: 1.1; }
+    .projects-title em { font-style: italic; opacity: .45; }
+
+    .project-item { border-top: 1px solid rgba(255,255,255,.07); overflow: hidden; }
+    .project-item:last-child { border-bottom: 1px solid rgba(255,255,255,.07); }
+    .project-header { display: flex; align-items: center; justify-content: space-between; padding: 34px 60px; cursor: pointer; transition: background .2s; }
+    .project-header:hover { background: rgba(255,255,255,.03); }
+    .project-header-left { display: flex; align-items: center; gap: 40px; }
+    .project-num { font-family: 'Cormorant Garamond', serif; font-size: 13px; color: var(--accent); min-width: 28px; }
+    .project-name { font-family: 'Cormorant Garamond', serif; font-size: clamp(22px,2.5vw,34px); font-weight: 400; transition: letter-spacing .3s; }
+    .project-header:hover .project-name { letter-spacing: .04em; }
+    .project-tag { font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: rgba(255,255,255,.25); }
+    .project-toggle { width: 34px; height: 34px; border: 1px solid rgba(255,255,255,.15); border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: transform .4s, background .2s, border-color .2s; font-size: 20px; color: var(--cream); flex-shrink: 0; line-height: 1; }
+    .project-item.open .project-toggle { transform: rotate(45deg); background: var(--accent); border-color: var(--accent); }
+
+    .project-gallery { max-height: 0; overflow: hidden; transition: max-height .65s cubic-bezier(.4,0,.2,1); }
+    .project-item.open .project-gallery { max-height: 380px; }
+    .gallery-inner { padding: 0 60px 52px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; align-items: flex-start; }
+    .gallery-inner::-webkit-scrollbar { display: none; }
+    .g-slot { flex-shrink: 0; overflow: hidden; background: rgba(255,255,255,.06); width: 280px; height: 280px; }
+    .g-slot img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .55s ease, box-shadow .3s ease; }
+    .g-slot:hover img { transform: scale(1.07); box-shadow: 0 8px 32px rgba(0,0,0,.4); }
+    .g-tall { width: 190px; height: 280px; }
+    .g-wide { width: 380px; height: 280px; }
+    .g-sq   { width: 280px; height: 280px; }
+    .g-sm   { width: 200px; height: 280px; }
+    .g-xs   { width: 180px; height: 280px; }
+
+    /* QUIÉNES SOMOS */
+    #quienes { display: grid; grid-template-columns: 1fr 1fr; gap: 100px; align-items: center; padding: 130px 60px; }
+    .quienes-img-wrap { position: relative; }
+    .quienes-img { aspect-ratio: 4/5; overflow: hidden; }
+    .quienes-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 8s ease; }
+    .quienes-img:hover img { transform: scale(1.04); }
+    .year-badge { position: absolute; bottom: -20px; right: -20px; width: 100px; height: 100px; background: var(--charcoal); display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--cream); }
+    .year-badge .yr { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 300; line-height: 1; }
+    .year-badge .yr-label { font-size: 8px; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); margin-top: 4px; }
+    .quienes-content { padding-right: 40px; }
+
+    /* FILOSOFÍA */
+    #filosofia { background: var(--cream); text-align: center; padding: 160px 60px; }
+    .filosofia-quote { font-family: 'Cormorant Garamond', serif; font-size: clamp(26px,3.8vw,50px); font-weight: 300; line-height: 1.35; max-width: 880px; margin: 0 auto 56px; }
+    .filosofia-quote em { font-style: italic; color: var(--mid); }
+    .filosofia-body { font-size: 14px; color: var(--mid); line-height: 1.9; max-width: 640px; margin: 0 auto 20px; }
+    #filosofia .section-label { justify-content: center; margin-bottom: 48px; }
+
+    /* SERVICIOS */
+    #hacemos { padding: 130px 60px; background: var(--warm-white); }
+    .services-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 2px; margin-top: 64px; }
+    .service-card { background: var(--cream); padding: 52px 44px; overflow: hidden; transition: background .3s; }
+    .service-card:hover { background: var(--charcoal); color: var(--cream); }
+    .service-num { font-family: 'Cormorant Garamond', serif; font-size: 64px; font-weight: 300; color: var(--border); line-height: 1; margin-bottom: 32px; transition: color .3s; }
+    .service-card:hover .service-num { color: rgba(255,255,255,.07); }
+    .service-img { width: 100%; aspect-ratio: 16/9; object-fit: cover; margin-bottom: 32px; transition: transform .5s; display: block; }
+    .service-card:hover .service-img { transform: scale(1.04); }
+    .service-title { font-family: 'Cormorant Garamond', serif; font-size: 27px; font-weight: 400; margin-bottom: 14px; }
+    .service-body { font-size: 13px; line-height: 1.85; color: var(--mid); transition: color .3s; }
+    .service-card:hover .service-body { color: rgba(255,255,255,.5); }
+
+    /* CAPACIDADES */
+    #capacidades { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+    .cap-text { padding: 120px 80px; display: flex; flex-direction: column; justify-content: center; }
+    .cap-images { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 3px; }
+    .cap-img { aspect-ratio: 4/3; object-fit: cover; width: 100%; height: 100%; display: block; transition: transform .55s; }
+    .cap-img-wrap { overflow: hidden; }
+    .cap-img-wrap:hover .cap-img { transform: scale(1.06); }
+
+    /* Reduce italic overuse globally */
+    .section-title em, .projects-title em { font-style: normal; font-weight: 300; opacity: .45; }
+    .filosofia-quote { font-style: normal; }
+
+    /* mosaic grid uniform */
+    #mosaic { padding: 16px; overflow: hidden; display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 280px; gap: 3px; background: var(--charcoal); }
+    .mosaic-img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .55s, filter .3s; filter: grayscale(15%); }
+    .mosaic-cell { overflow: hidden; }
+    .mosaic-cell:hover .mosaic-img { transform: scale(1.07); filter: grayscale(0%); }
+    .mosaic-cell.span2 { grid-column: span 2; }
+    .mosaic-cell.row2 { grid-row: span 2; }
+
+    /* VISIÓN */
+    #vision { background: var(--charcoal); color: var(--cream); display: grid; grid-template-columns: 1fr 1fr; gap: 80px; padding: 130px 60px; align-items: center; }
+    #vision .section-title { color: var(--cream); }
+    #vision .body-text { color: rgba(255,255,255,.45); }
+    #vision .section-label { color: var(--accent); }
+    #vision .section-label::before { background: var(--accent); }
+    .vision-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 52px; }
+    .stat { border-top: 1px solid rgba(255,255,255,.1); padding-top: 22px; }
+    .stat-num { font-family: 'Cormorant Garamond', serif; font-size: 52px; font-weight: 300; color: var(--accent); line-height: 1; margin-bottom: 8px; }
+    .stat-label { font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: rgba(255,255,255,.3); }
+
+    /* CONTACTO */
+    #contacto { padding: 160px 60px; text-align: center; background: var(--warm-white); position: relative; overflow: hidden; }
+    .contacto-inner { position: relative; z-index: 1; }
+    .contacto-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(40px,5vw,72px); font-weight: 300; line-height: 1.1; margin-bottom: 24px; }
+    .contacto-body { font-size: 14px; color: var(--mid); line-height: 1.9; max-width: 540px; margin: 0 auto 56px; }
+    .contacto-btns { display: flex; justify-content: center; gap: 56px; flex-wrap: wrap; }
+    #contacto .section-label { justify-content: center; margin-bottom: 40px; }
+    .btn-filled { display: inline-flex; align-items: center; gap: 12px; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; text-decoration: none; padding: 18px 38px; background: var(--charcoal); color: var(--cream); transition: background .25s, gap .25s; cursor: pointer; }
+    .btn-filled:hover { background: var(--accent); gap: 20px; }
+
+    /* FOOTER */
+    footer { background: var(--charcoal); color: rgba(255,255,255,.35); padding: 52px 60px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; letter-spacing: .1em; }
+    .foot-logo img { height: 28px; filter: brightness(0) invert(1); opacity: .7; }
+    .foot-links { display: flex; gap: 32px; }
+    footer a { color: rgba(255,255,255,.35); text-decoration: none; transition: color .2s; letter-spacing: .15em; text-transform: uppercase; font-size: 10px; cursor: pointer; }
+    footer a:hover { color: var(--accent); }
+
+    /* REVEAL */
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity .75s ease, transform .75s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+    .d1 { transition-delay: .1s; }
+    .d2 { transition-delay: .2s; }
+    .d3 { transition-delay: .32s; }
+
+    /* LIGHTBOX */
+    #lightbox {
+      position: fixed; inset: 0; z-index: 9000;
+      background: rgba(10,10,8,0); display: flex;
+      align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity .35s ease, background .35s ease;
+    }
+    #lightbox.active {
+      opacity: 1; pointer-events: all;
+      background: rgba(10,10,8,.96);
+    }
+    .lb-img-wrap {
+      position: relative; max-width: 90vw; max-height: 88vh;
+      transform: scale(.93); transition: transform .35s cubic-bezier(.2,.8,.3,1);
+    }
+    #lightbox.active .lb-img-wrap { transform: scale(1); }
+    #lb-img {
+      display: block; max-width: 90vw; max-height: 88vh;
+      object-fit: contain; box-shadow: 0 40px 100px rgba(0,0,0,.6);
+    }
+    .lb-close {
+      position: fixed; top: 28px; right: 36px;
+      width: 44px; height: 44px; border: 1px solid rgba(255,255,255,.2);
+      border-radius: 50%; background: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      color: rgba(255,255,255,.7); font-size: 20px; line-height: 1;
+      transition: border-color .2s, color .2s, background .2s;
+    }
+    .lb-close:hover { border-color: var(--accent); color: var(--accent); background: rgba(200,169,110,.08); }
+    .lb-prev, .lb-next {
+      position: fixed; top: 50%; transform: translateY(-50%);
+      width: 48px; height: 48px; border: 1px solid rgba(255,255,255,.15);
+      border-radius: 50%; background: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      color: rgba(255,255,255,.6); font-size: 18px;
+      transition: border-color .2s, color .2s, transform .2s;
+    }
+    .lb-prev { left: 24px; }
+    .lb-next { right: 24px; }
+    .lb-prev:hover, .lb-next:hover {
+      border-color: var(--accent); color: var(--accent);
+      transform: translateY(-50%) scale(1.1);
+    }
+    .lb-counter {
+      position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+      font-size: 10px; letter-spacing: .25em; text-transform: uppercase;
+      color: rgba(255,255,255,.3);
+    }
+
+    /* Make gallery images clickable */
+    .g-slot, .mosaic-cell, .cap-img-wrap, .quienes-img, .hero-right, .service-card .service-img { cursor: none; }
+    .g-slot img, .mosaic-cell img, .cap-img-wrap img, .quienes-img img { cursor: none; }
+
+    /* RESPONSIVE */
+    @media (max-width: 900px) {
+      nav { padding: 16px 24px; }
+      nav.scrolled { padding: 12px 24px; }
+      .nav-links { display: none; }
+      .nav-hamburger { display: flex; }
+      .mobile-menu { display: flex; }
+      #hero { grid-template-columns: 1fr; }
+      .hero-right { display: flex; min-height: 50vh; padding: 40px 24px; border-left: none; border-top: 1px solid var(--border); }
+      .hero-logo-display { max-width: 240px; }
+      .hero-left { padding: 0 24px 60px; min-height: 60vh; }
+      #quienes, #capacidades, #vision { grid-template-columns: 1fr; gap: 52px; padding: 80px 24px; }
+      .quienes-content { padding-right: 0; }
+      .services-grid { grid-template-columns: 1fr; gap: 2px; }
+      #hacemos, #filosofia, #proyectos + section { padding: 80px 24px; }
+      .projects-header, #proyectos .section-label { padding: 0 24px; }
+      .project-header { padding: 22px 24px; }
+      .project-header-left { gap: 20px; flex-wrap: wrap; }
+      .project-tag { display: none; }
+      .gallery-inner { padding: 0 24px 40px; }
+      #mosaic { grid-template-columns: repeat(2,1fr); grid-auto-rows: 180px; }
+      .mosaic-cell.span2 { grid-column: span 1; }
+      #contacto::before { font-size: 60px; }
+      footer { flex-direction: column; gap: 20px; text-align: center; padding: 36px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- NAV -->
+  <nav id="nav">
+    <a href="#hero" class="nav-logo">
+      <img src="Senagram.png" alt="Señagram" />
+    </a>
+    <ul class="nav-links">
+      <li><a href="#proyectos">Proyectos</a></li>
+      <li><a href="#quienes">Nosotros</a></li>
+      <li><a href="#hacemos">Servicios</a></li>
+      <li><a href="#contacto">Contacto</a></li>
+    </ul>
+    <button class="nav-hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Menú">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- MOBILE MENU -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#proyectos" onclick="closeMenu()">Proyectos</a>
+    <a href="#quienes" onclick="closeMenu()">Nosotros</a>
+    <a href="#hacemos" onclick="closeMenu()">Servicios</a>
+    <a href="#contacto" onclick="closeMenu()">Contacto</a>
+    <span class="mobile-menu-footer">Señagram · Zapopan, Jalisco</span>
+  </div>
+
+   <!-- 1. HERO -->
+  <section id="hero">
+    <div class="hero-left">
+      <p class="hero-eyebrow reveal">Señalética Arquitectónica</p>
+      <h1 class="hero-title reveal d1">
+        Señalética que<br>orienta, organiza<br>y conecta.
+      </h1>
+      <p class="hero-subtitle reveal d2">
+        Diseñamos, fabricamos e instalamos sistemas de señalización arquitectónica para proyectos de distintas escalas, desde edificios corporativos hasta complejos institucionales.
+      </p>
+      <p class="hero-body reveal d3">
+        Nuestro trabajo integra diseño estratégico, conocimiento técnico y fabricación especializada para desarrollar soluciones claras, funcionales y duraderas.
+      </p>
+      <a href="#proyectos" class="btn reveal d3">Ver proyectos <span>→</span></a>
+    </div>
+    <div class="hero-right">
+      <img class="hero-bg-img" src="img/hero.jpg" alt="" aria-hidden="true" />
+      <div class="hero-logo-display">
+        <img src="Senagram.png" alt="Señagram — Señalética Arquitectónica" />
+      </div>
+      <div class="hero-tagline">
+        Diseño · Fabricación · Instalación
+        <span></span>
+        Zapopan, Jalisco · Desde 2008
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. PROYECTOS -->
+  <section id="proyectos">
+    <div class="section-label reveal">Portafolio</div>
+    <div class="projects-header">
+      <h2 class="projects-title reveal">Proyectos<br><span style="opacity:.45;font-style:normal;font-weight:300;">destacados</span></h2>
+    </div>
+
+    <!-- ARENA GUADALAJARA -->
+    <div class="project-item" data-project="arena">
+      <div class="project-header" onclick="toggleProject(this)">
+        <div class="project-header-left">
+          <span class="project-num">01</span>
+          <span class="project-name">Arena Guadalajara</span>
+          <span class="project-tag">Señalética · Gran Escala</span>
+        </div>
+        <div class="project-toggle">+</div>
+      </div>
+      <div class="project-gallery">
+        <div class="gallery-inner">
+          <div class="g-slot g-wide"><img src="img/arena1.jpg" alt="Arena Guadalajara" loading="lazy"></div>
+          <div class="g-slot g-tall"><img src="img/arena2.jpg" alt="Arena Guadalajara" loading="lazy"></div>
+          <div class="g-slot g-sm"><img src="img/arena3.jpg" alt="Arena Guadalajara" loading="lazy"></div>
+          <div class="g-slot g-sq"><img src="img/arena4.jpg" alt="Arena Guadalajara" loading="lazy"></div>
+          <div class="g-slot g-tall"><img src="img/arena5.jpg" alt="Arena Guadalajara" loading="lazy"></div>
+          <div class="g-slot g-sm"><img src="img/arena6.jpg" alt="Arena Guadalajara" loading="lazy"></div>
+          <div class="g-slot g-sm"><img src="img/arena7.jpg" alt="Arena Guadalajara" loading="lazy"></div>
+          <div class="g-slot g-sm"><img src="img/arena8.jpg" alt="Arena Guadalajara" loading="lazy"></div>
+          <div class="g-slot g-sm"><img src="img/arena9.jpg" alt="Arena Guadalajara" loading="lazy"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIDANTA -->
+    <div class="project-item" data-project="vidanta">
+      <div class="project-header" onclick="toggleProject(this)">
+        <div class="project-header-left">
+          <span class="project-num">02</span>
+          <span class="project-name">Vidanta</span>
+          <span class="project-tag">Hospitalidad · Resort</span>
+        </div>
+        <div class="project-toggle">+</div>
+      </div>
+      <div class="project-gallery">
+        <div class="gallery-inner">
+          <div class="g-slot g-tall"><img src="img/vidanta1.jpg" alt="Vidanta" loading="lazy"></div>
+          <div class="g-slot g-wide"><img src="img/vidanta2.jpg" alt="Vidanta" loading="lazy"></div>
+          <div class="g-slot g-sm"><img src="img/vidanta3.jpg" alt="Vidanta" loading="lazy"></div>
+          <div class="g-slot g-sq"><img src="img/vidanta4.jpg" alt="Vidanta" loading="lazy"></div>
+          <div class="g-slot g-tall"><img src="img/vidanta5.jpg" alt="Vidanta" loading="lazy"></div>
+          <div class="g-slot g-sm"><img src="img/vidanta6.jpg" alt="Vidanta" loading="lazy"></div>
+          <div class="g-slot g-wide"><img src="img/vidanta7.jpg" alt="Vidanta" loading="lazy"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LA PERLA -->
+    <div class="project-item" data-project="perla">
+      <div class="project-header" onclick="toggleProject(this)">
+        <div class="project-header-left">
+          <span class="project-num">03</span>
+          <span class="project-name">La Perla</span>
+          <span class="project-tag">Cultural · Institucional</span>
+        </div>
+        <div class="project-toggle">+</div>
+      </div>
+      <div class="project-gallery">
+        <div class="gallery-inner">
+          <div class="g-slot g-tall"><img src="img/la perla (7).jpg" alt="La Perla" loading="lazy"></div>
+          <div class="g-slot g-wide"><img src="img/la perla (27).jpg" alt="La Perla" loading="lazy"></div>
+          <div class="g-slot g-tall"><img src="img/la perla (8).jpg" alt="La Perla" loading="lazy"></div>
+          <div class="g-slot g-sq"><img src="img/la perla (11).jpg" alt="La Perla" loading="lazy"></div>
+          <div class="g-slot g-tall"><img src="img/la perla (16).jpg" alt="La Perla" loading="lazy"></div>
+          <div class="g-slot g-tall"><img src="img/perla9.jpg" alt="La Perla" loading="lazy"></div>
+          <div class="g-slot g-tall"><img src="img/perla10.jpg" alt="La Perla" loading="lazy"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BETTERWARE -->
+    <div class="project-item" data-project="betterware">
+      <div class="project-header" onclick="toggleProject(this)">
+        <div class="project-header-left">
+          <span class="project-num">04</span>
+          <span class="project-name">Betterware</span>
+          <span class="project-tag">Corporativo · Oficinas</span>
+        </div>
+        <div class="project-toggle">+</div>
+      </div>
+      <div class="project-gallery">
+        <div class="gallery-inner">
+          <div class="g-slot g-sm"><img src="img/bet1.jpg" alt="Betterware" loading="lazy"></div>
+          <div class="g-slot g-wide"><img src="img/bet2.jpg" alt="Betterware" loading="lazy"></div>
+          <div class="g-slot g-tall"><img src="img/bet3.jpg" alt="Betterware" loading="lazy"></div>
+          <div class="g-slot g-sq"><img src="img/bet4.jpg" alt="Betterware" loading="lazy"></div>
+          <div class="g-slot g-sm"><img src="img/bet5.jpg" alt="Betterware" loading="lazy"></div>
+          <div class="g-slot g-tall"><img src="img/bet6.jpg" alt="Betterware" loading="lazy"></div>
+          <div class="g-slot g-sm"><img src="img/bet7.jpg" alt="Betterware" loading="lazy"></div>
+          <div class="g-slot g-sm"><img src="img/bet8.jpg" alt="Betterware" loading="lazy"></div>
+          <div class="g-slot g-sm"><img src="img/bet9.jpg" alt="Betterware" loading="lazy"></div>
+          <div class="g-slot g-sm"><img src="img/bet10.jpg" alt="Betterware" loading="lazy"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. QUIÉNES SOMOS -->
+  <section id="quienes">
+    <div class="quienes-img-wrap reveal">
+      <div class="quienes-img">
+        <img src="img/somos2.jpg" alt="Señagram — equipo y taller" />
+      </div>
+      <div class="year-badge">
+        <span class="yr">2008</span>
+        <span class="yr-label">Fundación</span>
+      </div>
+    </div>
+    <div class="quienes-content">
+      <div class="section-label reveal">Quiénes somos</div>
+      <h2 class="section-title reveal">Una firma<br>de señalética<br>especializada.</h2>
+      <p class="body-text reveal">Señagram es una firma dedicada al desarrollo de sistemas de señalización y orientación para espacios arquitectónicos.</p>
+      <p class="body-text reveal d1">Nuestro equipo está formado por diseñadores, especialistas en artes gráficas y fabricantes que, desde 2008 en Zapopan, Jalisco, han trabajado en el desarrollo de proyectos señaléticos para clientes nacionales e internacionales.</p>
+      <p class="body-text reveal d2">A lo largo de los años hemos construido un portafolio diverso que abarca desde piezas producidas mediante tecnologías de fabricación digital, como maquinado CNC y corte especializado, hasta soluciones únicas que requieren procesos artesanales y acabados de alta precisión.</p>
+    </div>
+  </section>
+
+  <!-- 4. FILOSOFÍA -->
+  <section id="filosofia">
+    <div class="section-label">Filosofía</div>
+    <blockquote class="filosofia-quote reveal">
+      "Creemos que la señalética es una herramienta fundamental para la comunicación dentro de los espacios."
+    </blockquote>
+    <p class="filosofia-body reveal d1">
+      Más allá de indicar direcciones o identificar áreas, un sistema señalético bien diseñado contribuye a crear entornos más claros, accesibles y seguros. Nuestro enfoque busca desarrollar soluciones que faciliten la orientación, mejoren la experiencia de los usuarios y se integren de manera natural a la arquitectura.
+    </p>
+    <p class="filosofia-body reveal d2">
+      Trabajamos con la convicción de que el diseño funcional puede mejorar la forma en que las personas se relacionan con los espacios que recorren.
+    </p>
+  </section>
+
+  <!-- 5. QUÉ HACEMOS -->
+  <section id="hacemos">
+    <div class="section-label reveal">Servicios</div>
+    <h2 class="section-title reveal" style="max-width:560px;">Lo que<br>hacemos</h2>
+    <div class="services-grid">
+      <div class="service-card reveal">
+        <div class="service-num">01</div>
+        <img class="service-img" src="img/diseno.jpg" alt="Diseño señalético" loading="lazy">
+        <h3 class="service-title">Diseño Señalético</h3>
+        <p class="service-body">Análisis de espacios, desarrollo de sistemas gráficos y arquitectura de información para orientar a los usuarios dentro de entornos complejos.</p>
+      </div>
+      <div class="service-card reveal d1">
+        <div class="service-num">02</div>
+        <img class="service-img" src="img/fab.jpg" alt="Fabricación" loading="lazy">
+        <h3 class="service-title">Fabricación</h3>
+        <p class="service-body">Producción de elementos señaléticos utilizando tecnologías de fabricación digital y procesos artesanales que garantizan precisión, durabilidad y calidad en los acabados.</p>
+      </div>
+      <div class="service-card reveal d2">
+        <div class="service-num">03</div>
+        <img class="service-img" src="img/instala.jpg" alt="Instalación" loading="lazy">
+        <h3 class="service-title">Instalación</h3>
+        <p class="service-body">Implementación de sistemas señaléticos en sitio, cuidando la correcta colocación, legibilidad y funcionalidad de cada elemento dentro del espacio.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. MOSAICO DE FOTOS - Portfolio grid -->
+  <div id="mosaic">
+    <div class="mosaic-cell span2"><img class="mosaic-img" src="img/mos1.jpg" alt="Proyecto Arena Guadalajara" loading="lazy"></div>
+    <div class="mosaic-cell"><img class="mosaic-img" src="img/mos2.jpg" alt="Proyecto Vidanta" loading="lazy"></div>
+    <div class="mosaic-cell"><img class="mosaic-img" src="img/mos3.jpg" alt="Proyecto La Perla" loading="lazy"></div>
+    <div class="mosaic-cell"><img class="mosaic-img" src="img/mos4.jpg" alt="Proyecto Betterware" loading="lazy"></div>
+    <div class="mosaic-cell"><img class="mosaic-img" src="img/mos5.jpg" alt="Señalética Arena" loading="lazy"></div>
+    <div class="mosaic-cell span2"><img class="mosaic-img" src="img/mos6.jpg" alt="Señalética Vidanta" loading="lazy"></div>
+    <div class="mosaic-cell"><img class="mosaic-img" src="img/mos7.jpg" alt="Señalética Betterware" loading="lazy"></div>
+    <div class="mosaic-cell"><img class="mosaic-img" src="img/mos8.jpg" alt="Señalética Betterware" loading="lazy"></div>
+    <div class="mosaic-cell"><img class="mosaic-img" src="img/mos9.jpg" alt="Señalética Betterware" loading="lazy"></div>
+    <div class="mosaic-cell"><img class="mosaic-img" src="img/mos10.jpg" alt="Señalética Betterware" loading="lazy"></div>
+  </div>
+
+  <!-- 7. CAPACIDADES -->
+  <section id="capacidades">
+    <div class="cap-text">
+      <div class="section-label reveal">Experiencia</div>
+      <h2 class="section-title reveal">Capacidades<br>probadas</h2>
+      <p class="body-text reveal">Nuestro trabajo incluye proyectos para empresas, instituciones y organizaciones que requieren sistemas claros de comunicación espacial.</p>
+      <p class="body-text reveal d1">Hemos participado en el desarrollo de programas señaléticos que van desde producciones de gran volumen hasta piezas únicas diseñadas específicamente para integrarse a la arquitectura.</p>
+      <p class="body-text reveal d2">Cada proyecto representa la oportunidad de encontrar soluciones precisas que equilibren funcionalidad, estética y durabilidad.</p>
+    </div>
+    <div class="cap-images">
+      <div class="cap-img-wrap"><img class="cap-img" src="img/cap1.jpg" alt="Señalética" loading="lazy"></div>
+      <div class="cap-img-wrap"><img class="cap-img" src="img/cap2.jpg" alt="Señalética" loading="lazy"></div>
+      <div class="cap-img-wrap"><img class="cap-img" src="img/cap3.jpg" alt="Señalética" loading="lazy"></div>
+      <div class="cap-img-wrap"><img class="cap-img" src="img/cap4.jpg" alt="Señalética" loading="lazy"></div>
+    </div>
+  </section>
+
+  <!-- 8. VISIÓN -->
+  <section id="vision">
+    <div>
+      <div class="section-label reveal">Visión</div>
+      <h2 class="section-title reveal">Hacia dónde<br>vamos</h2>
+      <p class="body-text reveal">Buscamos consolidarnos como una firma especializada en el desarrollo de sistemas señaléticos bien diseñados y funcionales, capaces de mejorar la comunicación dentro de los espacios arquitectónicos.</p>
+      <p class="body-text reveal d1">Nuestra visión es seguir ampliando nuestras capacidades de diseño y fabricación para ofrecer soluciones cada vez más eficientes, adaptables y relevantes para los proyectos de nuestros clientes.</p>
+      <div class="vision-stats">
+        <div class="stat reveal">
+          <div class="stat-num">+17</div>
+          <div class="stat-label">Años de experiencia</div>
+        </div>
+        <div class="stat reveal d1">
+          <div class="stat-num">100+</div>
+          <div class="stat-label">Proyectos realizados</div>
+        </div>
+        <div class="stat reveal d2">
+          <div class="stat-num">3</div>
+          <div class="stat-label">Etapas integradas</div>
+        </div>
+        <div class="stat reveal d3">
+          <div class="stat-num">MX</div>
+          <div class="stat-label">Nacional e internacional</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <img src="img/vamos.jpg" alt="Visión Señagram" style="width:100%; height:500px; object-fit:cover; display:block;">
+    </div>
+  </section>
+
+  <!-- 9. CONTACTO -->
+  <section id="contacto">
+    <div class="contacto-inner">
+      <div class="section-label">Contacto</div>
+      <h2 class="contacto-title reveal">Hablemos de<br>tu proyecto</h2>
+      <p class="contacto-body reveal">Si tu proyecto requiere un sistema señalético claro, funcional y bien integrado a la arquitectura, estaremos encantados de colaborar contigo.</p>
+      <div class="contacto-btns reveal">
+        <a href="https://wa.me/523317225900?text=Hola,%20me%20interesa%20solicitar%20una%20cotización" class="btn-filled" target="_blank">
+          Solicitar cotización <span>→</span>
+        </a>
+       
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <a href="#hero" class="foot-logo"><img src="Senagram.png" alt="Señagram"></a>
+    <p>© 2026 Señagram · Guadalajara, Jalisco, México</p>
+    <nav class="foot-links">
+      <!-- enlaces opcionales -->
+    </nav>
+  </footer>
+
+  <!-- LIGHTBOX -->
+  <div id="lightbox">
+    <div class="lb-img-wrap">
+      <img id="lb-img" src="" alt="" />
+    </div>
+    <button class="lb-close" onclick="closeLightbox()">✕</button>
+    <button class="lb-prev" onclick="lbNav(-1)">←</button>
+    <button class="lb-next" onclick="lbNav(1)">→</button>
+    <div class="lb-counter" id="lb-counter"></div>
+  </div>
+
+  <script>
+    // LIGHTBOX
+    let lbImages = [];
+    let lbIndex = 0;
+
+    function buildLbSet(clickedImg) {
+      const gallery = clickedImg.closest('.gallery-inner');
+      const mosaic  = clickedImg.closest('#mosaic');
+      const cap     = clickedImg.closest('.cap-images');
+      const single  = clickedImg.closest('.quienes-img, .hero-right');
+
+      if (gallery) {
+        lbImages = [...gallery.querySelectorAll('img')];
+      } else if (mosaic) {
+        lbImages = [...mosaic.querySelectorAll('img')];
+      } else if (cap) {
+        lbImages = [...cap.querySelectorAll('img')];
+      } else {
+        lbImages = [clickedImg];
+      }
+      lbIndex = lbImages.indexOf(clickedImg);
+    }
+
+    function openLightbox(img) {
+      buildLbSet(img);
+      showLbImage();
+      document.getElementById('lightbox').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function showLbImage() {
+      const lb = document.getElementById('lb-img');
+      lb.style.opacity = '0';
+      lb.src = lbImages[lbIndex].src;
+      lb.onload = () => { lb.style.transition = 'opacity .25s'; lb.style.opacity = '1'; };
+      document.getElementById('lb-counter').textContent = (lbIndex + 1) + ' / ' + lbImages.length;
+      document.querySelector('.lb-prev').style.opacity = lbImages.length > 1 ? '1' : '0';
+      document.querySelector('.lb-next').style.opacity = lbImages.length > 1 ? '1' : '0';
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    function lbNav(dir) {
+      lbIndex = (lbIndex + dir + lbImages.length) % lbImages.length;
+      showLbImage();
+    }
+
+    // Attach click to all gallery/mosaic/cap images
+    document.querySelectorAll('.g-slot img, .mosaic-cell img, .cap-img-wrap img, .quienes-img img, .service-card .service-img').forEach(img => {
+      img.addEventListener('click', () => openLightbox(img));
+      img.style.cursor = 'none';
+    });
+
+    // Keyboard nav
+    document.addEventListener('keydown', e => {
+      const lb = document.getElementById('lightbox');
+      if (!lb.classList.contains('active')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowRight') lbNav(1);
+      if (e.key === 'ArrowLeft') lbNav(-1);
+    });
+
+    // Click backdrop to close
+    document.getElementById('lightbox').addEventListener('click', e => {
+      if (e.target === document.getElementById('lightbox') || e.target === document.getElementById('lb-img').parentElement) {
+        closeLightbox();
+      }
+    });
+
+    // Custom cursor follow
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+    (function loop() {
+      rx += (mx - rx) * 0.11; ry += (my - ry) * 0.11;
+      cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+      ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+      requestAnimationFrame(loop);
+    })();
+
+    // Hover grow
+    document.querySelectorAll('a[href], button, .project-header, .service-card, .mosaic-cell').forEach(el => {
+      el.addEventListener('mouseenter', () => { ring.style.transform = 'translate(-50%,-50%) scale(2.2)'; ring.style.opacity = '0.4'; });
+      el.addEventListener('mouseleave', () => { ring.style.transform = 'translate(-50%,-50%) scale(1)'; ring.style.opacity = '0.7'; });
+    });
+
+    // NAV scroll indicator
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => nav.classList.toggle('scrolled', window.scrollY > 60));
+
+    // HAMBURGER
+    function toggleMenu() {
+      const btn = document.getElementById('hamburger');
+      const menu = document.getElementById('mobileMenu');
+      btn.classList.toggle('open');
+      menu.classList.toggle('open');
+      document.body.style.overflow = menu.classList.contains('open') ? 'hidden' : '';
+    }
+    function closeMenu() {
+      document.getElementById('hamburger').classList.remove('open');
+      document.getElementById('mobileMenu').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    // NAV smooth scroll
+    document.querySelectorAll('a[href^="#"]').forEach(function(link) {
+      link.addEventListener('click', function(e) {
+        var href = this.getAttribute('href');
+        if (!href || href === '#') return;
+        var target = document.getElementById(href.slice(1));
+        if (target) {
+          e.preventDefault();
+          // Cerrar menú móvil
+          var ham = document.getElementById('hamburger');
+          var mob = document.getElementById('mobileMenu');
+          if (ham) ham.classList.remove('open');
+          if (mob) mob.classList.remove('open');
+          document.body.style.overflow = '';
+          // Calcular posición absoluta sumando offsetTop de cada padre
+          var navH = document.getElementById('nav').offsetHeight;
+          var top = 0, el = target;
+          while (el) { top += el.offsetTop; el = el.offsetParent; }
+          window.scrollTo({ top: top - navH, behavior: 'smooth' });
+        }
+      });
+    });
+
+    // REVEAL
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+    setTimeout(() => document.querySelectorAll('#hero .reveal').forEach(el => el.classList.add('visible')), 150);
+
+    // PROJECT ACCORDION
+    function toggleProject(header) {
+      const item = header.closest('.project-item');
+      const wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.project-item').forEach(i => i.classList.remove('open'));
+      if (!wasOpen) item.classList.add('open');
+    }
+  </script>
+</body>
+</html>
